@@ -2,6 +2,21 @@
 
 A Python app using OpenCV DNN, MobileNet SSD and Gradio. Inference runs on the server CPU. No GPU or API key is needed.
 
+## From input to prediction
+
+Use the same detector to explore a single photo, inspect camera frames or annotate a saved clip. Lower the threshold to see more candidates and raise it to filter less confident predictions.
+
+```mermaid
+flowchart LR
+  Input[Photo, camera or video] --> RGB[RGB frame]
+  RGB --> Blob[300 × 300 input]
+  Blob --> Net[MobileNet SSD]
+  Net --> Filter[Confidence filter]
+  Filter --> Output[Labels and boxes]
+```
+
+[The detector](detector.py) serializes access to a shared network, clips coordinates to frame bounds and draws on a copy. [The interface](app.py) converts OpenCV video frames between BGR and RGB and writes a silent MP4.
+
 ## Run locally
 
 Use Python 3.12 with curl and FFmpeg on PATH. From the project directory on Linux or macOS, run
@@ -25,3 +40,11 @@ Adjust minimum confidence to hide weaker predictions. The model recognizes 20 Pa
 ## Sources
 
 [MobileNet SSD model and network](https://github.com/chuanqi305/MobileNet-SSD) and [Darknet sample photo](https://github.com/pjreddie/darknet/blob/master/data/dog.jpg) are downloaded separately. See the source repositories for usage terms.
+
+## Verify the result
+
+Select the sample at 0.50 confidence. Look for the dog and bicycle in the table and check the corresponding boxes. [The test suite](test_detector.py) also checks a blank frame and the maximum threshold. Camera access and video playback need separate device checks.
+
+## Next improvements
+
+Add a video round-trip regression test, measure end-to-end camera latency on representative hardware and provide an option to retain the original audio.
